@@ -22,7 +22,7 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .hidden{opacity:0;transform:translateY(20px);pointer-events:none;position:absolute}
 .eyebrow{text-shadow:0 1px 8px rgba(0,0,0,.6);letter-spacing:.28em;text-transform:uppercase;font-size:12px;color:var(--gold);margin-bottom:10px}
 h1{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:clamp(32px,7vw,58px);line-height:1.1;margin-bottom:26px;color:#fff;text-shadow:0 2px 14px rgba(5,15,40,.65)}
-.hint{display:block;width:fit-content;margin:22px auto 0;padding:11px 26px;border-radius:999px;background:#FFF8EA;color:#0B2545;font-size:16px;font-weight:700;letter-spacing:.04em;box-shadow:0 6px 20px rgba(5,15,40,.4);animation:pulse 1.8s ease-in-out infinite}
+.hint{border:0;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;display:block;width:fit-content;margin:22px auto 0;padding:11px 26px;border-radius:999px;background:#FFF8EA;color:#0B2545;font-size:16px;font-weight:700;letter-spacing:.04em;box-shadow:0 6px 20px rgba(5,15,40,.4);animation:pulse 1.8s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.05)}}
 
 /* gift */
@@ -211,7 +211,7 @@ button.again{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
       </g>
     </svg>
   </button>
-  <div class="hint">Tap to unwrap</div>
+  <button type="button" class="hint" id="hintBtn">Tap the present to unwrap</button>
 </section>
 
 <section class="panel hidden" id="msg">
@@ -366,6 +366,7 @@ button.again{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
     setTimeout(function(){intro.classList.add('hidden');msg.classList.remove('hidden');setTimeout(burst,350);},900);
   }
   gift.addEventListener('click',openIt);
+  document.getElementById('hintBtn').addEventListener('click',openIt);
   if(d.open){intro.classList.add('hidden');msg.classList.remove('hidden');}
   document.getElementById('again').addEventListener('click',function(){
     msg.classList.add('hidden');intro.classList.remove('hidden');gift.classList.remove('open');
