@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f7fc4">
+<title>Happy Holidays from Awayday</title>
+<style>
+:root{
+  --navy:#0B2545; --teal:#0E7C86; --coral:#FF6B57; --gold:#FFC857; --sand:#F4E3C1; --cream:#FFF8EA;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+html{-webkit-text-size-adjust:100%}
+body{font-family:"Helvetica Neue",Arial,sans-serif;background:var(--navy);overflow:hidden;color:var(--cream)}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+svg#scene{position:absolute;inset:0;width:100%;height:100%}
+canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.panel::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:150%;aspect-ratio:1;max-width:760px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(11,37,69,.5),rgba(11,37,69,.26) 55%,rgba(11,37,69,0));pointer-events:none}
+.panel.hidden::before{display:none}
+.panel{position:relative;z-index:2;text-align:center;padding:24px max(24px,env(safe-area-inset-right)) 24px max(24px,env(safe-area-inset-left));max-width:560px;width:92%;transition:opacity .8s ease,transform .8s ease}
+.hidden{opacity:0;transform:translateY(20px);pointer-events:none;position:absolute}
+.eyebrow{text-shadow:0 1px 8px rgba(0,0,0,.6);letter-spacing:.28em;text-transform:uppercase;font-size:12px;color:var(--gold);margin-bottom:10px}
+h1{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:clamp(32px,7vw,58px);line-height:1.1;margin-bottom:26px;color:#fff;text-shadow:0 2px 14px rgba(5,15,40,.65)}
+.hint{display:block;width:fit-content;margin:22px auto 0;padding:11px 26px;border-radius:999px;background:#FFF8EA;color:#0B2545;font-size:16px;font-weight:700;letter-spacing:.04em;box-shadow:0 6px 20px rgba(5,15,40,.4);animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.05)}}
+
+/* gift */
+#gift{display:block;width:230px;height:230px;margin:0 auto;cursor:pointer;background:none;border:0;position:relative;animation:bob 2.4s ease-in-out infinite}
+#gift{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#gift:focus-visible{outline:3px solid var(--gold);outline-offset:8px;border-radius:12px}
+@keyframes bob{50%{transform:translateY(-10px) rotate(-2deg)}}
+#gift .lid{transform-origin:50% 100%;transition:transform .7s cubic-bezier(.3,1.6,.5,1),opacity .7s}
+#gift.open .lid{transform:translateY(-70px) rotate(-18deg);opacity:0}
+#gift.open{animation:none}
+
+/* message card */
+.card{background:var(--cream);color:var(--navy);border-radius:18px;padding:34px 28px 26px;box-shadow:0 20px 60px rgba(0,0,0,.45);position:relative;border-top:8px solid var(--coral)}
+.card::before{content:"";position:absolute;left:0;right:0;top:-8px;height:8px;background:repeating-linear-gradient(90deg,var(--coral) 0 24px,var(--teal) 24px 48px,var(--gold) 48px 72px);border-radius:18px 18px 0 0}
+.card h2{font-family:Georgia,serif;font-size:clamp(26px,5.5vw,38px);color:var(--teal);margin-bottom:18px}
+.card .sub{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--coral);margin-bottom:18px}
+.card .note{font-size:clamp(16px,3.6vw,19px);line-height:1.55;margin:0 auto 20px;max-width:440px;white-space:pre-wrap;word-wrap:break-word}
+.card .from{font-family:Georgia,serif;font-style:italic;font-size:18px;color:var(--navy)}
+.card .brand{margin-top:20px;padding-top:14px;border-top:1px dashed rgba(11,37,69,.25);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:rgba(11,37,69,.6)}
+button.again{margin-top:16px;background:transparent;border:1px solid rgba(255,248,234,.5);color:var(--cream);padding:8px 16px;border-radius:999px;font-size:13px;cursor:pointer}
+button.again:hover{background:rgba(255,248,234,.12)}
+
+/* scene animation */
+.twinkle{animation:tw 1.6s ease-in-out infinite}
+.twinkle:nth-child(2n){animation-delay:.4s}.twinkle:nth-child(3n){animation-delay:.9s}.twinkle:nth-child(5n){animation-delay:1.2s}
+@keyframes tw{50%{opacity:.25}}
+.wave{animation:wv 6s ease-in-out infinite}
+.wave.b{animation-duration:8s;animation-direction:reverse}
+@keyframes wv{50%{transform:translateX(-30px)}}
+#msg::before{display:none}
+.card .note{max-height:42dvh;max-height:42svh;overflow-y:auto;padding:0 4px}
+@media (max-width:520px){
+  #gift,#gift svg{width:190px;height:190px}
+  h1{margin-bottom:18px}
+  .card{padding:28px 20px 22px}
+  .hint{font-size:15px;padding:10px 22px}
+}
+@media (max-aspect-ratio:3/4){
+  #stage{align-items:flex-start}
+  .panel{margin-top:9dvh;margin-top:9svh}
+}
+@media (max-height:480px){
+  #gift,#gift svg{width:130px;height:130px}
+  h1{font-size:28px;margin-bottom:10px}
+  .hint{margin-top:12px}
+  .card{padding:16px 20px 12px}.card h2{font-size:22px;margin-bottom:8px}.card .note{margin-bottom:10px;font-size:15px;line-height:1.45}.card .from{font-size:16px}.card .brand{margin-top:10px;padding-top:8px}
+}
+button.again{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<noscript><div style="position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:#0B2545;color:#FFF8EA;text-align:center;padding:24px;font-family:Georgia,serif;font-size:22px">Happy Holidays from Awayday! Please open this card in a browser with JavaScript turned on to see the full surprise.</div></noscript>
+<div id="stage">
+<svg id="scene" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" y1="-200" x2="0" y2="335">
+      <stop offset="0" stop-color="#2f7fc4"/><stop offset=".45" stop-color="#6bb8e6"/>
+      <stop offset=".8" stop-color="#b9e3f4"/><stop offset="1" stop-color="#fff0d2"/>
+    </linearGradient>
+    <radialGradient id="sunGlow"><stop offset="0" stop-color="#fffbe6" stop-opacity=".95"/><stop offset=".2" stop-color="#fff0b8" stop-opacity=".55"/><stop offset="1" stop-color="#ffe7a0" stop-opacity="0"/></radialGradient>
+    <linearGradient id="sea" gradientUnits="userSpaceOnUse" x1="0" y1="330" x2="0" y2="482">
+      <stop offset="0" stop-color="#b6e8e4"/><stop offset=".18" stop-color="#4cc0c4"/><stop offset=".55" stop-color="#1b8fa6"/><stop offset="1" stop-color="#0d5f7e"/>
+    </linearGradient>
+    <linearGradient id="sand" gradientUnits="userSpaceOnUse" x1="0" y1="478" x2="0" y2="620">
+      <stop offset="0" stop-color="#c9a678"/><stop offset=".15" stop-color="#e9cf9f"/><stop offset="1" stop-color="#d9b988"/>
+    </linearGradient>
+    <linearGradient id="wet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a6a58" stop-opacity=".0"/><stop offset=".5" stop-color="#8b7660" stop-opacity=".55"/><stop offset="1" stop-color="#c9a678" stop-opacity="0"/></linearGradient>
+    <linearGradient id="cloudG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3eef9"/><stop offset=".6" stop-color="#ffffff"/><stop offset="1" stop-color="#fdf1dc"/></linearGradient>
+    <filter id="cloudf" x="-60%" y="-250%" width="220%" height="600%">
+      <feTurbulence type="fractalNoise" baseFrequency=".012 .03" numOctaves="4" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="40" result="d"/><feGaussianBlur in="d" stdDeviation="5"/>
+    </filter>
+    <filter id="sandTex" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/>
+      <feColorMatrix values="0 0 0 0 .35  0 0 0 0 .26  0 0 0 0 .16  0 0 0 .55 -.18"/>
+    </filter>
+    <filter id="soft" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+    <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3"/></filter>
+    <radialGradient id="snowG" cx=".5" cy=".5" r=".58" fx=".3" fy=".26">
+      <stop offset="0" stop-color="#fffaf0"/><stop offset=".45" stop-color="#ecf1fa"/><stop offset=".8" stop-color="#b6c5e0"/><stop offset="1" stop-color="#8a9dc2"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="1" y1="0" x2="0" y2="0"><stop offset=".55" stop-color="#ff9a52" stop-opacity="0"/><stop offset="1" stop-color="#ff9a52" stop-opacity=".5"/></linearGradient>
+    <radialGradient id="shade" cx=".5" cy=".5" r=".5"><stop offset=".6" stop-color="#0a1030" stop-opacity="0"/><stop offset="1" stop-color="#0a1030" stop-opacity=".28"/></radialGradient>
+    <linearGradient id="lens" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b3245"/><stop offset="1" stop-color="#05070d"/></linearGradient>
+    <linearGradient id="carrot" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff8a2a"/><stop offset="1" stop-color="#d9540b"/></linearGradient>
+    <linearGradient id="straw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1d17c"/><stop offset="1" stop-color="#c79f4a"/></linearGradient>
+    <linearGradient id="drink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb347"/><stop offset="1" stop-color="#ff5e62"/></linearGradient>
+    <linearGradient id="board" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e9503c"/><stop offset=".6" stop-color="#ff7a62"/><stop offset="1" stop-color="#ffb08a"/></linearGradient>
+    <linearGradient id="trunk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d79a5b"/><stop offset=".5" stop-color="#7a4d2c"/><stop offset="1" stop-color="#2f1d11"/></linearGradient>
+    <radialGradient id="coco" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#9a6a3c"/><stop offset="1" stop-color="#3b2413"/></radialGradient>
+    <clipPath id="botClip"><circle cx="0" cy="-52" r="58"/></clipPath>
+  </defs>
+
+  <rect x="-3000" y="-300" width="7000" height="640" fill="url(#sky)"/>
+  <g id="stars" fill="#fff"></g>
+  <g id="sunG">
+    <circle cx="0" cy="0" r="300" fill="url(#sunGlow)"/>
+    <circle cx="0" cy="0" r="62" fill="#fff6c9" opacity=".55"/>
+    <circle cx="0" cy="0" r="36" fill="#fffdf0"/>
+  </g>
+  <g id="clouds"></g>
+  <rect x="-3000" y="330" width="7000" height="160" fill="url(#sea)"/>
+  <g id="reflect"></g>
+  <g id="ripples"></g>
+  <g id="foam"><path id="foamA" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="3.5" stroke-linecap="round"/><path id="foamB" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2" stroke-linecap="round"/></g>
+  <rect x="-3000" y="478" width="7000" height="300" fill="url(#sand)"/>
+  <rect x="-3000" y="478" width="7000" height="300" filter="url(#sandTex)" opacity=".8"/>
+  <rect x="-3000" y="474" width="7000" height="26" fill="url(#wet)"/>
+
+  <!-- palm (right) -->
+  <g id="pm"><g id="pmInner"></g></g>
+
+  <!-- snowman (left) -->
+  <g id="sm">
+    <ellipse cx="75" cy="6" rx="115" ry="9" fill="#3a2a1a" opacity=".26" filter="url(#soft)"/>
+    <ellipse cx="0" cy="2" rx="60" ry="9" fill="#3a2a1a" opacity=".35" filter="url(#soft)"/>
+    <ellipse cx="-22" cy="5" rx="36" ry="5" fill="#bcd6ee" opacity=".7"/><ellipse cx="-28" cy="4" rx="14" ry="1.8" fill="#fff" opacity=".6"/>
+    <!-- surfboard -->
+    <g transform="translate(-96,6) rotate(-8)">
+      <path d="M0 0 C-17 -40 -17 -120 0 -172 C17 -120 17 -40 0 0Z" fill="url(#board)" stroke="#b83a2a" stroke-width="1.2"/>
+      <path d="M0 -6 C-1 -60 -1 -120 0 -166" stroke="#fff" stroke-width="3" fill="none" opacity=".85"/>
+      <path d="M-9 -90 C-4 -92 4 -92 9 -90" stroke="#0E7C86" stroke-width="3" fill="none"/>
+    </g>
+    <!-- body -->
+    <circle cx="0" cy="-52" r="58" fill="url(#snowG)"/>
+    <g clip-path="url(#botClip)">
+      <rect x="-62" y="-100" width="124" height="52" fill="#0E7C86"/>
+      <rect x="-62" y="-100" width="124" height="7" fill="#0B2545"/>
+      <g fill="#ff6b57"><circle cx="-34" cy="-80" r="6"/><circle cx="-6" cy="-66" r="6"/><circle cx="26" cy="-82" r="6"/><circle cx="42" cy="-62" r="5"/><circle cx="-40" cy="-58" r="5"/></g>
+      <g fill="#ffe9a8"><circle cx="-34" cy="-80" r="2.2"/><circle cx="-6" cy="-66" r="2.2"/><circle cx="26" cy="-82" r="2.2"/><circle cx="42" cy="-62" r="2"/><circle cx="-40" cy="-58" r="2"/></g>
+      <circle cx="0" cy="-52" r="58" fill="url(#shade)"/>
+    </g>
+    <circle cx="0" cy="-52" r="58" fill="url(#rim)"/>
+    <circle cx="0" cy="-142" r="42" fill="url(#snowG)"/><circle cx="0" cy="-142" r="42" fill="url(#rim)"/>
+    <g fill="#1a1a1f"><circle cx="1" cy="-148" r="3"/><circle cx="1" cy="-134" r="3"/><circle cx="1" cy="-120" r="3"/></g>
+    <!-- arms -->
+    <g stroke="#5b3a24" stroke-width="3.6" stroke-linecap="round" fill="none">
+      <path d="M36 -150 Q58 -162 74 -178"/><path d="M74 -178 l9 -6 M74 -178 l10 3 M74 -178 l4 -10"/>
+      <path d="M-36 -146 Q-62 -146 -79 -128"/><path d="M-79 -128 l-8 -6 M-79 -128 l-9 3 M-79 -128 l-3 8"/>
+    </g>
+    <!-- cocktail -->
+    <g>
+      <line x1="87" y1="-183" x2="98" y2="-226" stroke="#ff6b57" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M75.5 -207 L94.5 -207 L91.5 -181 L78.5 -181Z" fill="#fff" fill-opacity=".22" stroke="#fff" stroke-opacity=".8" stroke-width="1.2"/>
+      <path d="M77 -198 L93 -198 L91 -183 L79 -183Z" fill="url(#drink)"/>
+      <circle cx="95" cy="-206" r="5.5" fill="#ffb14d"/><circle cx="95" cy="-206" r="3" fill="#ffd27a"/>
+      <line x1="84" y1="-209" x2="85" y2="-196" stroke="#6b4a2f" stroke-width="1.4"/>
+      <path d="M73 -209 Q85 -226 97 -209Z" fill="#0E7C86"/><path d="M85 -209 Q85 -224 97 -209Z" fill="#ff6b57"/>
+    </g>
+    <!-- head -->
+    <circle cx="0" cy="-203" r="32" fill="url(#snowG)"/><circle cx="0" cy="-203" r="32" fill="url(#rim)"/>
+    <g fill="#ff9aa8" opacity=".22"><circle cx="-21" cy="-190" r="5.5"/><circle cx="21" cy="-190" r="5.5"/></g>
+    <polygon points="2,-198 31,-193 2,-189" fill="url(#carrot)"/><path d="M8 -197 l0 6 M16 -196 l0 5 M23 -195 l0 3" stroke="#a63e08" stroke-width=".8" opacity=".6"/>
+    <g fill="#1a1a1f"><circle cx="-14" cy="-185" r="1.9"/><circle cx="-9" cy="-181" r="1.9"/><circle cx="-3" cy="-179" r="1.9"/><circle cx="4" cy="-179" r="1.9"/><circle cx="10" cy="-181" r="1.9"/><circle cx="15" cy="-185" r="1.9"/></g>
+    <!-- sunglasses -->
+    <g>
+      <path d="M-22 -208 L-33 -205 M22 -208 L33 -205" stroke="#0a0a0a" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M-3 -209 Q0 -212 3 -209" stroke="#0a0a0a" stroke-width="2.2" fill="none"/>
+      <rect x="-23" y="-214" width="20" height="16" rx="7" fill="url(#lens)" stroke="#0a0a0a" stroke-width="1.6"/>
+      <rect x="3" y="-214" width="20" height="16" rx="7" fill="url(#lens)" stroke="#0a0a0a" stroke-width="1.6"/>
+      <path d="M-19 -211 l7 0 l-5 6Z M7 -211 l7 0 l-5 6Z" fill="#fff" opacity=".4"/>
+    </g>
+    <path d="M-31 -197 q-3 5 0 7 q3 -2 0 -7Z" fill="#9fd3ff" opacity=".85"/>
+    <!-- straw hat -->
+    <ellipse cx="0" cy="-229" rx="52" ry="10" fill="url(#straw)" stroke="#a98235" stroke-width="1"/>
+    <g fill="none" stroke="#a98235" stroke-width=".7" opacity=".6"><ellipse cx="0" cy="-229" rx="44" ry="8"/><ellipse cx="0" cy="-229" rx="36" ry="6.4"/></g>
+    <path d="M-27 -231 Q-25 -266 0 -267 Q25 -266 27 -231 Q0 -226 -27 -231Z" fill="url(#straw)" stroke="#a98235" stroke-width="1"/>
+    <path d="M-27 -231 Q0 -226 27 -231 L26.5 -239 Q0 -234 -26.5 -239Z" fill="#ff6b57"/>
+    <g id="lei"></g>
+  </g>
+</svg>
+<canvas id="fx"></canvas>
+
+<section class="panel" id="intro">
+  <h1 id="hello"></h1>
+  <button id="gift" aria-label="Unwrap your holiday card">
+    <svg viewBox="0 0 170 170" width="230" height="230">
+      <rect x="22" y="76" width="126" height="84" rx="6" fill="#FF6B57"/>
+      <rect x="77" y="76" width="16" height="84" fill="#FFC857"/>
+      <g class="lid">
+        <rect x="14" y="52" width="142" height="30" rx="6" fill="#E8503C"/>
+        <rect x="77" y="52" width="16" height="30" fill="#FFC857"/>
+        <path d="M85 52 Q55 14 40 36 Q50 54 85 52Z" fill="#FFC857"/>
+        <path d="M85 52 Q115 14 130 36 Q120 54 85 52Z" fill="#FFC857"/>
+      </g>
+    </svg>
+  </button>
+  <div class="hint">Tap to unwrap</div>
+</section>
+
+<section class="panel hidden" id="msg">
+  <div class="card">
+    <h2 id="title"></h2>
+    <p class="note" id="note"></p>
+    <div class="from" id="from"></div>
+    <div class="brand">Awayday &middot; Warm wishes from the Sunshine State</div>
+  </div>
+  <button class="again" id="again">Replay the surprise</button>
+</section>
+</div>
+
+<script>
+/*CARD_DATA*/
+(function(){
+  var d = window.CARD || {};
+  var q = new URLSearchParams(location.search);
+  var to = (d.to || q.get('to') || 'Friend').slice(0,60);
+  var note = (d.note || q.get('note') || 'Wishing you a bright, sunny and restful holiday season. Thank you for everything you do.').slice(0,600);
+  var from = (d.from || q.get('from') || 'Joe Conroy | Awayday').slice(0,60);
+
+  document.getElementById('hello').textContent = 'Happy Holidays, ' + to + '!';
+  document.getElementById('title').textContent = 'Happy Holidays, ' + to + '!';
+  document.getElementById('note').textContent = note;
+  document.getElementById('from').textContent = '\u2014 ' + from;
+  document.title = 'A holiday card for ' + to;
+
+  var NS='http://www.w3.org/2000/svg';
+  function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+  function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+  var svg=document.getElementById('scene');
+  var HORIZON=330;
+
+  // ---- lei (flowers around the snowman's neck)
+  (function(){
+    var g=document.getElementById('lei'),fc=['#ff5c8a','#ffc857','#ffffff','#ff8a3d','#7fe0d6'];
+    for(var i=0;i<15;i++){var t=i/14,x=-35+70*t,y=-174+22*Math.sin(Math.PI*t);
+      el('circle',{cx:x,cy:y,r:5.2,fill:fc[i%5],stroke:'rgba(0,0,0,.18)','stroke-width':.6},g);
+      el('circle',{cx:x,cy:y,r:1.7,fill:'#ffe08a'},g);}
+  })();
+
+  // ---- palm tree (origin = base of trunk)
+  var palmBuilt=false;
+  function buildPalm(){
+    if(palmBuilt)return;palmBuilt=true;
+    var g=document.getElementById('pmInner'),R=rng(21);
+    var P0=[0,0],C1=[14,-120],C2=[-34,-205],P3=[-48,-318];
+    function bz(t){var u=1-t;return[u*u*u*P0[0]+3*u*u*t*C1[0]+3*u*t*t*C2[0]+t*t*t*P3[0],u*u*u*P0[1]+3*u*u*t*C1[1]+3*u*t*t*C2[1]+t*t*t*P3[1]];}
+    function bd(t){var u=1-t;return[3*u*u*(C1[0]-P0[0])+6*u*t*(C2[0]-C1[0])+3*t*t*(P3[0]-C2[0]),3*u*u*(C1[1]-P0[1])+6*u*t*(C2[1]-C1[1])+3*t*t*(P3[1]-C2[1])];}
+    var L=[],Rr=[],N=40,i;
+    for(i=0;i<=N;i++){var t=i/N,p=bz(t),d=bd(t),m=Math.hypot(d[0],d[1]),nx=-d[1]/m,ny=d[0]/m,w=(1-t)*13+8;
+      L.push([p[0]+nx*w,p[1]+ny*w]);Rr.push([p[0]-nx*w,p[1]-ny*w]);}
+    var poly=L.concat(Rr.reverse()).map(function(q){return q[0].toFixed(1)+','+q[1].toFixed(1);}).join(' ');
+    el('polygon',{points:poly,fill:'url(#trunk)'},g);
+    // trunk rings
+    for(i=2;i<N-1;i++){var a=L[i],b=Rr.length?null:null;}
+    var Lp=[],Rp=[];
+    for(i=0;i<=N;i++){var t2=i/N,p2=bz(t2),d2=bd(t2),m2=Math.hypot(d2[0],d2[1]),nx2=-d2[1]/m2,ny2=d2[0]/m2,w2=(1-t2)*13+8;
+      Lp.push([p2[0]+nx2*w2,p2[1]+ny2*w2]);Rp.push([p2[0]-nx2*w2,p2[1]-ny2*w2]);}
+    var rings='';
+    for(i=1;i<N;i+=1){var l=Lp[i],r=Rp[i],mx=(l[0]+r[0])/2,my=(l[1]+r[1])/2+4;
+      rings+='M'+l[0].toFixed(1)+' '+l[1].toFixed(1)+' Q'+mx.toFixed(1)+' '+my.toFixed(1)+' '+r[0].toFixed(1)+' '+r[1].toFixed(1);}
+    el('path',{d:rings,fill:'none',stroke:'#1f120a','stroke-opacity':.42,'stroke-width':1.3},g);
+    el('path',{d:rings,fill:'none',stroke:'#e9b57a','stroke-opacity':.18,'stroke-width':.8,transform:'translate(0,2)'},g);
+    // ground contact
+    el('ellipse',{cx:-30,cy:3,rx:60,ry:6,fill:'#3a2a1a',opacity:.3,filter:'url(#soft)'},g);
+
+    var cx=P3[0],cy=P3[1];
+    var fr=[[-100,130,0],[-82,140,0],[-122,128,0],[-62,126,0],[-145,135,1],[-30,140,1],[-170,138,1],[-8,142,1],[12,128,1],[168,125,1],[148,118,1]];
+    var greens=['#1d5d2b','#26773a','#318c45','#17502a'];
+    var lightCols=['#ff6b57','#ffc857','#7fe0d6','#fff8ea'],lightPts=[];
+    fr.forEach(function(f,fi){
+      var ang=f[0]*Math.PI/180,Lf=f[1],dx=Math.cos(ang),dy=Math.sin(ang),dark=f[2]?0:1;
+      var P1=[cx+dx*Lf*.55,cy+dy*Lf*.75-Lf*.1],P2=[cx+dx*Lf,cy+dy*Lf*.45+Lf*.45*Math.abs(dx)];
+      function B(t){var u=1-t;return[u*u*cx+2*u*t*P1[0]+t*t*P2[0],u*u*cy+2*u*t*P1[1]+t*t*P2[1]];}
+      function Tn(t){var u=1-t,x=2*u*(P1[0]-cx)+2*t*(P2[0]-P1[0]),y=2*u*(P1[1]-cy)+2*t*(P2[1]-P1[1]),m=Math.hypot(x,y);return[x/m,y/m];}
+      var dd=[ '', '' ];
+      var n=30;
+      for(var k=1;k<=n;k++){var t=k/n,b=B(t),tg=Tn(t),len=(34*Math.pow(1-t,.8)+5)*(Lf/135);
+        for(var s=-1;s<=1;s+=2){var a=s*(1.12+.15*R()),ca=Math.cos(a),sa=Math.sin(a),vx=tg[0]*ca-tg[1]*sa,vy=tg[0]*sa+tg[1]*ca;vy+=.55;var mm=Math.hypot(vx,vy);vx/=mm;vy/=mm;
+          var ex=b[0]+vx*len,ey=b[1]+vy*len,mx=b[0]+vx*len*.5,my=b[1]+vy*len*.5-1.5;
+          dd[s<0?0:1]+='M'+b[0].toFixed(1)+' '+b[1].toFixed(1)+' Q'+mx.toFixed(1)+' '+my.toFixed(1)+' '+ex.toFixed(1)+' '+ey.toFixed(1);}}
+      var c1=dark?'#134a24':greens[fi%2],c2=dark?'#1a6130':greens[2+(fi%2)];
+      el('path',{d:dd[0],fill:'none',stroke:c1,'stroke-width':2.1,'stroke-linecap':'round'},g);
+      el('path',{d:dd[1],fill:'none',stroke:c2,'stroke-width':2.1,'stroke-linecap':'round'},g);
+      el('path',{d:'M'+cx+' '+cy+' Q'+P1[0].toFixed(1)+' '+P1[1].toFixed(1)+' '+P2[0].toFixed(1)+' '+P2[1].toFixed(1),fill:'none',stroke:'#4a5e2a','stroke-width':3,'stroke-linecap':'round'},g);
+      if(!dark&&(fi===5||fi===7||fi===9||fi===4)){[.28,.46,.64,.82].forEach(function(t,j){var b=B(t);lightPts.push([b[0],b[1]+3,lightCols[(j+fi)%4]]);});}
+    });
+    [[cx-8,cy+10],[cx+6,cy+13],[cx-1,cy+20],[cx+13,cy+8]].forEach(function(q){el('circle',{cx:q[0],cy:q[1],r:8.5,fill:'url(#coco)'},g);});
+    lightPts.forEach(function(q){el('circle',{cx:q[0],cy:q[1],r:8,fill:q[2],opacity:.35,filter:'url(#glow)',class:'twinkle'},g);el('circle',{cx:q[0],cy:q[1],r:3.2,fill:q[2],stroke:'rgba(0,0,0,.25)','stroke-width':.5,class:'twinkle'},g);});
+  }
+
+  // ---- layout: viewBox follows the window so the scene never crops the snowman/palm
+  function layout(){
+    var W,H,asp=innerWidth/innerHeight;H=600;W=Math.max(320,H*asp);
+    svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('preserveAspectRatio','xMidYMid slice');
+    var narrow=W<520;
+    document.getElementById('sunG').setAttribute('transform','translate('+(narrow?58:W*.085)+','+(narrow?72:84)+')');
+    document.getElementById('sm').setAttribute('transform','translate('+(narrow?78:W*.17)+',552) scale('+(narrow?.78:1)+')');
+    document.getElementById('pm').setAttribute('transform','translate('+(narrow?W-42:W*.86)+',560) scale('+(narrow?.72:1.04)+')');
+    var R=rng(5),i,h;
+    // stars
+    var st=document.getElementById('stars');st.innerHTML='';
+    
+    // clouds
+    var cl=document.getElementById('clouds');cl.innerHTML='';
+    for(i=0;i<(narrow?5:9);i++){var gx=R()*W,gy=70+R()*190,g=el('g',{filter:'url(#cloudf)',opacity:.7+R()*.3},cl);
+      for(var k=0;k<5;k++){el('ellipse',{cx:gx+(R()-.5)*150,cy:gy+(R()-.5)*14,rx:50+R()*80,ry:12+R()*10,fill:'url(#cloudG)'},g);}}
+    // sun reflection + ripples
+    var rf=document.getElementById('reflect');rf.innerHTML='';var cxm=W*.5;
+    for(i=0;i<0;i++){var y=332+Math.pow(R(),1.3)*142,dpt=(y-HORIZON)/142,wid=18+dpt*170*R(),x=cxm+(R()-.5)*(30+dpt*120);
+      el('rect',{x:x-wid/2,y:y,width:wid,height:1.6+dpt*1.4,rx:1,fill:'#ffe2a8',opacity:.25+.55*(1-dpt*.6)*R()},rf);}
+    var rp=document.getElementById('ripples');rp.innerHTML='';
+    for(i=0;i<150;i++){var y2=334+R()*140,d2=(y2-HORIZON)/142,w2=8+d2*60*R(),x2=R()*W;
+      el('rect',{x:x2,y:y2,width:w2,height:1+d2*1.2,rx:1,fill:R()<.5?'#a7e3ea':'#0b3b52',opacity:.12+.2*R()},rp);}
+    // foam
+    function wave(y,amp,ph){var d='M-40 '+y;for(var x=-40;x<=W+40;x+=40){d+=' Q'+(x+20)+' '+(y+amp*Math.sin(x*.02+ph))+' '+(x+40)+' '+y;}return d;}
+    document.getElementById('foamA').setAttribute('d',wave(477,5,0));
+    document.getElementById('foamB').setAttribute('d',wave(470,4,2));
+    buildPalm();
+  }
+  layout();addEventListener('resize',function(){clearTimeout(window._rz);window._rz=setTimeout(layout,150);});
+
+  // canvas fx: snow + confetti
+  var cv=document.getElementById('fx'),ctx=cv.getContext('2d'),W,H,dpr=Math.min(window.devicePixelRatio||1,2);
+  function size(){W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);}
+  size();addEventListener('resize',size);
+  var snow=[],conf=[];
+  for(var s=0;s<(innerWidth<600?40:70);s++)snow.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.6+.8,v:Math.random()*.8+.3,d:Math.random()*6});
+  var ccols=['#FF6B57','#FFC857','#0E7C86','#7FE0D6','#FFF8EA'];
+  function burst(){
+    for(var i=0;i<140;i++){var a=Math.random()*Math.PI*2,sp=Math.random()*9+3;
+      conf.push({x:W/2,y:H*.45,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-5,w:Math.random()*8+4,h:Math.random()*5+3,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:ccols[i%5],life:1});}
+  }
+  var t=0;
+  (function loop(){
+    t+=.01;ctx.clearRect(0,0,W,H);
+    ctx.fillStyle='rgba(255,255,255,.85)';
+    snow.forEach(function(f){f.y+=f.v;f.x+=Math.sin(t*2+f.d)*.4;if(f.y>H){f.y=-5;f.x=Math.random()*W;}
+      ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,6.283);ctx.fill();});
+    conf=conf.filter(function(p){return p.life>0&&p.y<H+20;});
+    conf.forEach(function(p){p.vy+=.22;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.life-=.004;
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.globalAlpha=Math.max(p.life,0);ctx.fillStyle=p.c;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();});
+    requestAnimationFrame(loop);
+  })();
+
+  var gift=document.getElementById('gift'),intro=document.getElementById('intro'),msg=document.getElementById('msg');
+  function openIt(){
+    if(gift.classList.contains('open'))return;
+    gift.classList.add('open');burst();
+    setTimeout(function(){intro.classList.add('hidden');msg.classList.remove('hidden');setTimeout(burst,350);},900);
+  }
+  gift.addEventListener('click',openIt);
+  if(d.open){intro.classList.add('hidden');msg.classList.remove('hidden');}
+  document.getElementById('again').addEventListener('click',function(){
+    msg.classList.add('hidden');intro.classList.remove('hidden');gift.classList.remove('open');
+  });
+})();
+</script>
+</body>
+</html>
